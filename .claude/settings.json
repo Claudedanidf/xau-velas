@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 scripts/validar_datos.py:*)",
+      "Bash(python3 .claude/skills/analisis-xau/sesiones.py:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git show:*)",
+      "Bash(git fetch:*)",
+      "Bash(git ls-tree:*)",
+      "Bash(ls:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(wc:*)",
+      "Read(./**)",
+      "Grep",
+      "Glob"
+    ],
+    "deny": [
+      "Edit(./velas/**)",
+      "Write(./velas/**)",
+      "Edit(./indicadores/**)",
+      "Write(./indicadores/**)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)"
+    ]
+  }
+}
