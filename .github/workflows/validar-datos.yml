@@ -1,0 +1,37 @@
+name: Validar datos XAU
+
+on:
+  push:
+    paths:
+      - 'velas/**'
+      - 'indicadores/**'
+      - 'scripts/validar_datos.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar archivos nuevos o cambiados
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        run: |
+          git diff --name-only --diff-filter=AM "${{ github.event.before }}" "${{ github.sha }}" -- velas indicadores > cambiados.txt
+          if grep -q . cambiados.txt; then
+            # si cambian el cambio o la fuente de un día, revisar también sus velas
+            sed -E 's/_(eurusd\.json|fuente\.txt)$/.json/' cambiados.txt | sort -u | xargs python3 scripts/validar_datos.py
+          else
+            echo "Sin datos nuevos que validar."
+          fi
+      - name: Validar todo el histórico
+        if: github.event_name == 'workflow_dispatch' || github.event.before == '0000000000000000000000000000000000000000'
+        run: python3 scripts/validar_datos.py
